@@ -98,5 +98,21 @@ expect_error(
 )
 file(WRITE "${workspace}/workspace.json" "${manifest}")
 
-file(APPEND "${work}/ports/test-detail/portfile.cmake" "\n# Port revision\n")
+set(detail_port "${work}/ports/test-detail/portfile.cmake")
+file(READ "${detail_port}" recipe)
+string(REPLACE "DetailConfig.cmake" "detail-config.cmake" recipe "${recipe}")
+file(WRITE "${detail_port}" "${recipe}")
 expect_error("changed pin" ${tool} -DSHUTTLE_ACTION=VERIFY ${script})
+
+run(
+  ${configure}
+  -B
+  "${work}/lowercase"
+  "${cache}"
+  "-DDetail_DIR:PATH=${work}/stale"
+)
+run("${CMAKE_COMMAND}" --build "${work}/lowercase")
+file(STRINGS "${work}/lowercase/CMakeCache.txt" cached REGEX "^Detail_DIR:PATH=")
+if(NOT cached STREQUAL "Detail_DIR:PATH=${work}/stale")
+  message(FATAL_ERROR "vcpkg changed the caller's cached Detail_DIR")
+endif()
