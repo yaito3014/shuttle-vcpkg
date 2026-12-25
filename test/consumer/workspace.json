@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "backends": {"vcpkg": {"triplet": "x64-linux", "host_triplet": "x64-linux"}},
+  "dependencies": {
+    "Widget": {
+      "id": "widget-id",
+      "candidates": [
+        {"kind": "backend", "backend": "vcpkg", "version": "1.0.0", "request": {"port": "test-widget", "features": ["extra"]}}
+      ]
+    },
+    "Peer": {
+      "candidates": [
+        {"kind": "backend", "backend": "vcpkg", "request": {"port": "test-peer"}}
+      ]
+    }
+  }
+}
