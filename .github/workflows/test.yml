@@ -1,0 +1,45 @@
+name: Integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cmake: ["cmake==3.24.0", "cmake"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: yaito3014/shuttle
+          ref: v0.6.3
+          path: shuttle
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: 277978ad2eddc3b05ecf288dcd33071968cd2f79
+          path: vcpkg
+          persist-credentials: false
+      - name: Bootstrap vcpkg
+        run: |
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          echo "VCPKG_ROOT=$PWD/vcpkg" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install tools
+        run: |
+          uv venv "$RUNNER_TEMP/tools"
+          uv pip install --python "$RUNNER_TEMP/tools/bin/python" "${{ matrix.cmake }}" ninja
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - run: cmake -S . -B build -G Ninja -DSHUTTLE_ROOT="$PWD/shuttle"
+      - run: ctest --test-dir build --no-tests=error --output-on-failure
