@@ -64,13 +64,48 @@ settings. Only use trusted checkouts, triplets, overlays and caches.
   dependency if the public target differs from `Name::Name`.
 - Each request names one `port` and optionally a `features` array. Combine
   features in a single request per port. Standard vcpkg feature rules apply.
-- The backend uses classic mode with the active checkout and environment
-  overlays. Use absolute paths for `VCPKG_OVERLAY_PORTS` and
-  `VCPKG_OVERLAY_TRIPLETS`. Set `host_triplet` alongside `triplet` to
-  override vcpkg's host default.
+- Without a [manifest](#use-a-vcpkgjson-manifest), the backend uses classic
+  mode with the active checkout and environment overlays. Use absolute paths
+  for `VCPKG_OVERLAY_PORTS` and `VCPKG_OVERLAY_TRIPLETS`. Set `host_triplet`
+  alongside `triplet` to override vcpkg's host default.
 - To require an exact upstream version, set `version` on the candidate.
   Shuttle checks the selected version before installation. Change the
   checkout or overlay to select a different version.
+
+## Use a vcpkg.json manifest
+
+If your project already has a `vcpkg.json`, name it in the backend settings.
+A relative path starts at the file that declares the setting and needs
+Shuttle v0.6.6.
+
+```json
+{
+  "schema_version": 2,
+  "backends": {"vcpkg": {"triplet": "x64-linux", "manifest": "vcpkg.json"}},
+  "dependencies": {
+    "nlohmann_json": {
+      "candidates": [
+        {"kind": "backend", "backend": "vcpkg", "request": {"port": "nlohmann-json"}}
+      ]
+    }
+  }
+}
+```
+
+The backend then runs vcpkg in manifest mode. The manifest selects ports,
+features and versions, including its baseline and overrides, and vcpkg
+reads a `vcpkg-configuration.json` in the same directory. The workspace
+maps CMake package names to those ports.
+
+- Add every requested port to the manifest. Declare features there too, and
+  omit `features` from requests.
+- The backend installs the whole manifest with its default features. Only
+  packages mapped in the workspace are available through `find_package()`.
+- Overlays in the environment still take precedence over manifest versions.
+- Changes to either vcpkg file reconfigure the build. Configure again after
+  adding a `vcpkg-configuration.json` or changing a local registry or overlay.
+- vcpkg's own CMake toolchain file also installs the manifest. Pass
+  `-DVCPKG_MANIFEST_INSTALL=OFF` if your build uses that toolchain file.
 
 ## Lock and prefetch
 
