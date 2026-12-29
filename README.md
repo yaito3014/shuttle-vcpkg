@@ -7,7 +7,7 @@ use ordinary CMake `find_package()` and `target_link_libraries()` calls.
 ## Try it with nlohmann_json
 
 Use CMake 3.24 or newer, [Shuttle](https://github.com/yaito3014/shuttle)
-v0.6.3, a C++ compiler, Ninja, and a bootstrapped vcpkg checkout. Set
+v0.6.4, a C++ compiler, Ninja, and a bootstrapped vcpkg checkout. Set
 `VCPKG_ROOT` to the checkout or put `vcpkg` on PATH. The backend uses
 `depend-info --format=json`, the experimental NuGet ABI report and
 `x-package-info`. CI tests the vcpkg tool release 2026-10-29.
