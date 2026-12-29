@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.24)
+project(Consumer LANGUAGES CXX)
+
+message(STATUS "Configured the manifest consumer")
+find_package(Widget 1.0.0 EXACT CONFIG REQUIRED)
+find_package(Peer CONFIG QUIET)
+if(Peer_FOUND)
+  message(FATAL_ERROR "Provided a port that the workspace does not map")
+endif()
+add_executable(consumer main.cpp)
+target_link_libraries(consumer PRIVATE Widget::Widget)

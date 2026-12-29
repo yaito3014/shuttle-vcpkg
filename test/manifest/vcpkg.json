@@ -1,0 +1,6 @@
+{
+  "name": "consumer",
+  "version": "1.0.0",
+  "dependencies": [{"name": "test-widget", "features": ["extra"]}, "test-peer"],
+  "overrides": [{"name": "test-detail", "version": "1.0.0"}]
+}
