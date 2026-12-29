@@ -1,0 +1,9 @@
+{
+  "schema_version": 2,
+  "backends": {"vcpkg": {"triplet": "x64-linux", "host_triplet": "x64-linux", "manifest": "vcpkg.json"}},
+  "dependencies": {
+    "Widget": {
+      "candidates": [{"kind": "backend", "backend": "vcpkg", "version": "1.0.0", "request": {"port": "test-widget"}}]
+    }
+  }
+}
